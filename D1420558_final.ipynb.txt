@@ -1,0 +1,257 @@
+{
+  "nbformat": 4,
+  "nbformat_minor": 0,
+  "metadata": {
+    "colab": {
+      "provenance": []
+    },
+    "kernelspec": {
+      "name": "python3",
+      "display_name": "Python 3"
+    },
+    "language_info": {
+      "name": "python"
+    }
+  },
+  "cells": [
+    {
+      "cell_type": "code",
+      "source": [
+        "# 班級：行銷二乙　姓名：朱家芯　學號：D1420558\n",
+        "\n",
+        "ads = [\n",
+        "    {\"campaign\": \" A_Search \", \"impressions\": 1000, \"clicks\": 30, \"cost\": 600, \"orders\": 6},\n",
+        "        {\"campaign\": \"B_Social\", \"impressions\": 2000, \"clicks\": 40, \"cost\": 600, \"orders\": 3},\n",
+        "            {\"campaign\": \"C_Video\", \"impressions\": 0, \"clicks\": 0, \"cost\": 0, \"orders\": 0},\n",
+        "                {\"campaign\": \"D_Email\", \"impressions\": 500, \"clicks\": 20, \"cost\": 200, \"orders\": 0},\n",
+        "                    {\"campaign\": \"E_Retarget\", \"impressions\": 1000, \"clicks\": 40, \"cost\": 900, \"orders\": 6},\n",
+        "                        {\"campaign\": \"F_Event\", \"impressions\": 1000, \"clicks\": 0, \"cost\": 0, \"orders\": 0},\n",
+        "    ]\n",
+        "CTR_MIN = 0.03\n",
+        "CPA_LIMIT = 100\n",
+        "print(len(ads))"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "Eeh-uEUX5Ztd",
+        "outputId": "b1f7d632-8f30-4849-82bf-0839faa99f7e"
+      },
+      "execution_count": 2,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "6\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "def calc_metrics(impressions, clicks, cost, orders):\n",
+        "      if impressions == 0:\n",
+        "              ctr = None\n",
+        "      else:\n",
+        "                          ctr = clicks / impressions\n",
+        "\n",
+        "      if orders == 0:\n",
+        "                                      cpa = None\n",
+        "      else:\n",
+        "                                                  cpa = cost / orders\n",
+        "\n",
+        "      return ctr, cpa\n",
+        "\n",
+        "print(calc_metrics(1000, 30, 600, 6))"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "-cdRx9zl5qKk",
+        "outputId": "0e7e551a-e999-4caa-89b7-0839a2f4aca2"
+      },
+      "execution_count": 4,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "(0.03, 100.0)\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "def decide(impressions, ctr, cpa, ctr_min=0.03, cpa_limit=100):\n",
+        "      if impressions == 0:\n",
+        "          return \"尚無曝光\"\n",
+        "      elif ctr >= ctr_min and cpa is not None and cpa <= cpa_limit:\n",
+        "          return \"加碼\"\n",
+        "      elif ctr >= ctr_min:\n",
+        "          return \"觀察轉換\"\n",
+        "      else:\n",
+        "          return \"換素材\"\n",
+        "\n",
+        "print(decide(1000, 0.03, 100.0))"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "DJKV_bCc6DVk",
+        "outputId": "022452a1-c441-4737-dfcf-23dd730e0d94"
+      },
+      "execution_count": 6,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "加碼\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "for ad in ads:\n",
+        "    name = ad[\"campaign\"].strip().lower()\n",
+        "    ctr, cpa = calc_metrics(ad[\"impressions\"], ad[\"clicks\"], ad[\"cost\"], ad[\"orders\"])\n",
+        "    advice = decide(ad[\"impressions\"], ctr, cpa, CTR_MIN, CPA_LIMIT)\n",
+        "\n",
+        "    if ctr is None:\n",
+        "      ctr_text = \"NA\"\n",
+        "    else:\n",
+        "                                      ctr_text = f\"{ctr:.2%}\"\n",
+        "\n",
+        "    if cpa is None:\n",
+        "                                                  cpa_text = \"NA\"\n",
+        "    else:\n",
+        "                                                              cpa_text = f\"{cpa:.2f}\"\n",
+        "\n",
+        "    print(f\"{name} CTR={ctr_text} CPA={cpa_text} 建議={advice}\")"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "VKf8y9uF64PG",
+        "outputId": "2f3c3cef-338b-4602-f4e2-61d3edc7ab3c"
+      },
+      "execution_count": 9,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "a_search CTR=3.00% CPA=100.00 建議=加碼\n",
+            "b_social CTR=2.00% CPA=200.00 建議=換素材\n",
+            "c_video CTR=NA CPA=NA 建議=尚無曝光\n",
+            "d_email CTR=4.00% CPA=NA 建議=觀察轉換\n",
+            "e_retarget CTR=4.00% CPA=150.00 建議=觀察轉換\n",
+            "f_event CTR=0.00% CPA=NA 建議=換素材\n"
+          ]
+        }
+      ]
+    },
+    {
+      "cell_type": "code",
+      "source": [
+        "def run_test(test_name, data, ctr_min, cpa_limit):\n",
+        "      print(f\"===== {test_name} CTR_MIN={ctr_min} CPA_LIMIT={cpa_limit} =====\")\n",
+        "      counts = {\"加碼\": 0, \"觀察轉換\": 0, \"換素材\": 0, \"尚無曝光\": 0}\n",
+        "      boost = []\n",
+        "      imp = clk = cost = orders = 0\n",
+        "\n",
+        "      for ad in data:\n",
+        "                              name = ad[\"campaign\"].strip().lower()\n",
+        "                              ctr, cpa = calc_metrics(ad[\"impressions\"], ad[\"clicks\"], ad[\"cost\"], ad[\"orders\"])\n",
+        "                              advice = decide(ad[\"impressions\"], ctr, cpa, ctr_min, cpa_limit)\n",
+        "                              ctr_text = \"NA\" if ctr is None else f\"{ctr:.2%}\"\n",
+        "                              cpa_text = \"NA\" if cpa is None else f\"{cpa:.2f}\"\n",
+        "                              print(f\"{name} CTR={ctr_text} CPA={cpa_text} 建議={advice}\")\n",
+        "\n",
+        "                              counts[advice] += 1\n",
+        "                              if advice == \"加碼\":\n",
+        "                                 boost.append(name)\n",
+        "                              imp += ad[\"impressions\"]\n",
+        "                              clk += ad[\"clicks\"]\n",
+        "                              cost += ad[\"cost\"]\n",
+        "                              orders += ad[\"orders\"]\n",
+        "\n",
+        "      ctr, cpa = calc_metrics(imp, clk, cost, orders)\n",
+        "      ctr_text = \"NA\" if ctr is None else f\"{ctr:.2%}\"\n",
+        "      cpa_text = \"NA\" if cpa is None else f\"{cpa:.2f}\"\n",
+        "      print(f\"廣告數={len(data)} 分類筆數={counts}\")\n",
+        "      print(f\"加碼名單={boost}\")\n",
+        "      print(f\"總曝光={imp} 總點擊={clk} 總花費={cost} 總訂單={orders}\")\n",
+        "      print(f\"整體CTR={ctr_text} 整體CPA={cpa_text}\")\n",
+        "      print()\n",
+        "run_test(\"測試一\", ads, 0.03, 100)\n",
+        "run_test(\"測試二\", ads, 0.04, 100)\n",
+        "run_test(\"測試三\", [ads[2]], 0.03, 100)\n",
+        "run_test(\"測試四\", [], 0.03, 100)"
+      ],
+      "metadata": {
+        "colab": {
+          "base_uri": "https://localhost:8080/"
+        },
+        "id": "PAx92HbR7zOA",
+        "outputId": "76e1df4b-7a5c-4082-98e5-6b6398f81396"
+      },
+      "execution_count": 23,
+      "outputs": [
+        {
+          "output_type": "stream",
+          "name": "stdout",
+          "text": [
+            "===== 測試一 CTR_MIN=0.03 CPA_LIMIT=100 =====\n",
+            "a_search CTR=3.00% CPA=100.00 建議=加碼\n",
+            "b_social CTR=2.00% CPA=200.00 建議=換素材\n",
+            "c_video CTR=NA CPA=NA 建議=尚無曝光\n",
+            "d_email CTR=4.00% CPA=NA 建議=觀察轉換\n",
+            "e_retarget CTR=4.00% CPA=150.00 建議=觀察轉換\n",
+            "f_event CTR=0.00% CPA=NA 建議=換素材\n",
+            "廣告數=6 分類筆數={'加碼': 1, '觀察轉換': 2, '換素材': 2, '尚無曝光': 1}\n",
+            "加碼名單=['a_search']\n",
+            "總曝光=5500 總點擊=130 總花費=2300 總訂單=15\n",
+            "整體CTR=2.36% 整體CPA=153.33\n",
+            "\n",
+            "===== 測試二 CTR_MIN=0.04 CPA_LIMIT=100 =====\n",
+            "a_search CTR=3.00% CPA=100.00 建議=換素材\n",
+            "b_social CTR=2.00% CPA=200.00 建議=換素材\n",
+            "c_video CTR=NA CPA=NA 建議=尚無曝光\n",
+            "d_email CTR=4.00% CPA=NA 建議=觀察轉換\n",
+            "e_retarget CTR=4.00% CPA=150.00 建議=觀察轉換\n",
+            "f_event CTR=0.00% CPA=NA 建議=換素材\n",
+            "廣告數=6 分類筆數={'加碼': 0, '觀察轉換': 2, '換素材': 3, '尚無曝光': 1}\n",
+            "加碼名單=[]\n",
+            "總曝光=5500 總點擊=130 總花費=2300 總訂單=15\n",
+            "整體CTR=2.36% 整體CPA=153.33\n",
+            "\n",
+            "===== 測試三 CTR_MIN=0.03 CPA_LIMIT=100 =====\n",
+            "c_video CTR=NA CPA=NA 建議=尚無曝光\n",
+            "廣告數=1 分類筆數={'加碼': 0, '觀察轉換': 0, '換素材': 0, '尚無曝光': 1}\n",
+            "加碼名單=[]\n",
+            "總曝光=0 總點擊=0 總花費=0 總訂單=0\n",
+            "整體CTR=NA 整體CPA=NA\n",
+            "\n",
+            "===== 測試四 CTR_MIN=0.03 CPA_LIMIT=100 =====\n",
+            "廣告數=0 分類筆數={'加碼': 0, '觀察轉換': 0, '換素材': 0, '尚無曝光': 0}\n",
+            "加碼名單=[]\n",
+            "總曝光=0 總點擊=0 總花費=0 總訂單=0\n",
+            "整體CTR=NA 整體CPA=NA\n",
+            "\n"
+          ]
+        }
+      ]
+    }
+  ]
+}
